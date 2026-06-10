@@ -1,77 +1,120 @@
-# include <stdio.h>
-# include <stdlib.h>
+    # include <stdio.h>
+    # include <stdlib.h>
+    # include <time.h>
+    # include "combat.h"
+    # include "entity.h"
+
     void print_hero_stats(void);
     void print_monster_stats(void);
-    double calculate_damage(int, int, int);
+    void print_stats(entity_t entity);
+    
+    
 
 
-    int hero_bravery = 10;
-    int hero_attack = 10;
-    int hero_defense = 10;
-    double hero_health = 10;
-    char hero_name[50];
-
-    int monster_attack = 12;
-    int monster_defense = 10;
-    double monster_health = 10;
-    char monster_name[50] = "Decepticon";
 
     
 
 int main(void){
+    
+    const int potion_strenth = 3;
+
+    entity_t hero = {
+        .bravery = 10,
+        .attack = 10,
+        .defense = 10,
+        .current_hp = 10,
+        .max_hp = 10,
+        .name = "Uncle Linus",
+        .potions = 3,
+        .magic_skill = 70,
+        .type = HERO
+    };
+
+     entity_t enemy1 = {
+        .bravery = 0,
+        .attack = 10,
+        .defense = 10,
+        .current_hp = 10,
+        .max_hp = 10,
+        .name = "Starscream",
+        .potions = 0,
+        .magic_skill = 0,
+        .type = ENEMY_SEEKER
+    };
+
+    entity_t enemy2 = {
+        .bravery = 0,
+        .attack = 10,
+        .defense = 10,
+        .current_hp = 10,
+        .max_hp = 10,
+        .name = "Frenzy",
+        .potions = 0,
+        .magic_skill = 0,
+        .type = ENEMY_DECEPTICON
+    };
+
+    
+
+
     printf("===================================\n");
     printf("|   Legally Distinct from Zelda   |\n");
     printf("|             the sequel          |\n");
     printf("|=================================|\n");
 
     printf("Enter your Hero's name:");
-    fscanf(stdin, "%s", hero_name);
+    fscanf(stdin, "%s", hero.name);
 
     do {
-        printf("%sHero Attacks!\n", hero_name);
-        monster_health -= calculate_damage(hero_bravery, hero_attack, monster_defense);
-        if (monster_health < 0) monster_health = 0;
+        for (int i=0; i<2; i++) {
+            printf("%s Attacks!\n", hero.name);
+            enemy1.current_hp -= calculate_damage(hero, enemy1);
+            if (enemy1.current_hp < 0) enemy1.current_hp = 0;
+            printf("%s Counter-Attacks!\n", enemy1.name);
+            hero.current_hp -= calculate_damage(enemy1, hero);
+            printf("current hero health: %f\n", hero.current_hp);
+            if (hero.current_hp < 0) hero.current_hp = 0;
+            if (hero.current_hp) {
+                srand(time(NULL));
+                int dice_roll = rand() % 100;
+                if (dice_roll < hero.magic_skill) {
+                    heal(hero, potion_strength);
+                    hero.potions--;
+            }
+        }
+            print_stats(hero);
+            print_stats(enemy1);
+            printf("Press 'd' to continue\n");
+            char enter;
+            fscanf(stdin, "%c", &enter);
+            }
 
+    } while (hero.current_hp > 0 && (enemy1.current_hp > 0));
 
-
-        printf("%sCounter-Attacks!\n", monster_name);
-        hero_health -= calculate_damage(0, monster_attack, hero_defense);
-
-            print_hero_stats();
-            print_monster_stats();
-            printf("Press ENTER to continue\n");
-            char *enter;
-            fscanf(stdin, "%c", enter);
-
-
-    } while (hero_health > 0 && monster_health > 0);
-
-    if (hero_health == 0 && monster_health == 0) {
+    if (hero.current_hp == 0 && enemy1.current_hp == 0 ) { 
         printf("DRAW!\n");
-    } else if (hero_health = 0 && monster_health > 0){
-        printf("%s WINS!\n", monster_name);
-    } else {
-        printf("%s WINS!\n", hero_name);
+    } else if (enemy1.current_hp > 0){
+        printf("%s WINS!\n", enemy1.name);
+    } else if (enemy1.current_hp > 0) {
+        printf("%s WINS!\n", enemy1.current_hp);
+    }else {
+        printf("%s WINS!\n", hero.name);    
     };
     
 }
 
-void print_hero_stats(void){
-    printf("====================\n");
-    printf("| -%-30s|\n", hero_name);
-    printf("| HP: %lf            \n", hero_health);
-    printf("| ATTACK %d DEF:  %d\n", hero_attack, hero_defense);
-    printf("| BRAVERY: %d       \n", hero_bravery);
-    printf("====================\n");
-};
 
-void print_monster_stats(void){
+void print_stats(entity_t entity){
     printf("====================\n");
-    printf("| -%-30s|\n", monster_name);
-    printf("| HP: %lf            |\n", monster_health);
-    printf("| ATTACK %d DEF:  %d|\n", monster_attack, monster_defense);
+    printf("| -%-18s|\n", entity.name);
+    printf("| HP: %lf            \n", entity.current_hp);
+    printf("| ATTACK %d DEF:  %d\n", entity.attack, entity.defense);
+    if (entity.bravery != 0) printf("| BRAVERY: %d       \n", entity.bravery);
     printf("====================\n");
-};
+
+
+}
+
 
 double calculate_damage(int bravery, int attack, int defense) {
     float defense_modifier = 0.0;
