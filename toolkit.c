@@ -5,10 +5,12 @@ int get_validated_int(const char *prompt, const char *err);
 
 int main(void) {
     int choice;
-    int value, lo, hi, n, a, b, len, i;
-    double base;
-    int exp;
-    int arr[100];
+    int value; int lo; int hi;
+    double base; int exp;
+    int n;
+    int a; int b; 
+    int len; int arr[100];
+    int i;
     long long num;
 
     do {
@@ -44,7 +46,7 @@ int main(void) {
             printf("Enter base and exponent: ");
             while (getchar() != '\n');
             scanf("%lf %d", &base, &exp);
-            printf("%.2f ^ %d = %.2f\n", base, exp, power(base, exp));
+            printf("power(%.2f, %d = %.2f)\n", base, exp, power(base, exp));
 
             break;
 
